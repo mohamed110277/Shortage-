@@ -83,7 +83,7 @@ const COLS=['Star Id','Full Name','Hub','Star Fawry Id','Star Wallet','Contracto
 const FM=/^\s*(box\s*)?fm\s*[-(&\s]/i;
 const $=id=>document.getElementById(id);
 let stars=null,att=null,out=[],stat={};
-$('rules').textContent='حذف '+HUBS.length+' هب، وأي اسم مندوب يبدأ بـ FM- أو BOXFM، و'+CONS.length+' مكتب من Contractor، ثم حذف أي Star Id موجود في Attempts_Export (الملوّنين في Duplicate)، ثم شرط Star Wallet.';
+$('rules').textContent='حذف '+HUBS.length+' هب، وأي هب فيه Box، وأي اسم مندوب يبدأ بـ FM- أو فيه Box، و'+CONS.length+' مكتب من Contractor، ثم حذف أي Star Id موجود في Attempts_Export (الملوّنين في Duplicate)، ثم شرط Star Wallet.';
 const key=(row,name)=>{const n=norm(name).replace(/\s/g,'');return Object.keys(row).find(k=>norm(k).replace(/\s/g,'')===n)};
 async function read(file){const wb=XLSX.read(await file.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{defval:''})}
 const id=v=>String(v??'').trim().replace(/\.0$/,'');
@@ -103,8 +103,8 @@ function run(){
  if(miss.length||!ak){$('msg').style.display='';$('msg').innerHTML='<span class="err"></span>';$('msg').firstChild.textContent='أعمدة ناقصة: '+[...miss,...(ak?[]:['Star Id في Attempts_Export'])].join('، ');return}
  let a=stars.map(r=>{const o={};for(const c of COLS)o[c]=r[km[c]];return o});
  stat={total:a.length};
- a=a.filter(r=>!HS.has(norm(r.Hub)));stat.hub=stat.total-a.length;
- let b=a.length;a=a.filter(r=>!FM.test(String(r['Full Name'])));stat.fm=b-a.length;
+ a=a.filter(r=>!HS.has(norm(r.Hub))&&!/box/i.test(String(r.Hub)));stat.hub=stat.total-a.length;
+ let b=a.length;a=a.filter(r=>!FM.test(String(r['Full Name']))&&!/box/i.test(String(r['Full Name'])));stat.fm=b-a.length;
  b=a.length;a=a.filter(r=>!CS.has(norm(r.Contractor)));stat.con=b-a.length;
  const ids=new Set(att.map(r=>id(r[ak])).filter(Boolean));stat.att=ids.size;
  const seen=new Set();a=a.filter(r=>{const k=id(r['Star Id']);if(ids.has(k)||seen.has(k))return false;seen.add(k);return true});stat.match=a.length;
