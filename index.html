@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shortage</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shortage</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: operations tool, clear and calm
 IDEA: a two-tray sorting desk -> one result sheet
@@ -9,7 +9,7 @@ LAYOUT: two upload trays, settings row, KPIs, table */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#666,#aaa);--line:light-dark(#e4e4e4,#2c2c2c);--card:light-dark(#f7f7f7,#1a1a1a);--acc:#e30613}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px);max-width:1240px;margin:auto}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 4px}h1 b{color:var(--acc)}
 .sub{color:var(--mut);margin:0 0 20px}
@@ -17,7 +17,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 4px}h1 b{color:var
 .tray{border:2px dashed var(--line);border-radius:14px;padding:20px;background:var(--card);cursor:pointer;position:relative;min-height:120px}
 .tray.ok{border-style:solid;border-color:var(--acc)}.tray.drag{border-color:var(--acc)}
 .tray input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.x{position:absolute;top:10px;left:10px;z-index:2;width:44px;height:44px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:20px;display:none}.tray.ok .x{display:block}.x:hover{background:var(--acc);color:#fff}
+.x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);border:1px solid var(--line);font-size:20px;display:none}.tray.ok .x{display:block}.x:hover{background:var(--acc);color:#fff}
 .tray h3{margin:0;font-size:20px}.tray p{margin:4px 0 0;color:var(--mut);font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
 select,input[type=number],button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
@@ -27,28 +27,28 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(-
 .k{background:var(--card);border-radius:12px;padding:14px}.k span{color:var(--mut);font-size:13px}.k b{display:block;font-size:30px;line-height:1.1}.k.main b{color:var(--acc)}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;max-height:70vh}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap}
-th{position:sticky;top:0;background:var(--card);cursor:pointer}td.n{text-align:left;direction:ltr}
+th{position:sticky;top:0;background:var(--card);cursor:pointer}td.n{text-align:right}
 .msg{color:var(--mut);padding:30px;text-align:center}.err{color:var(--acc)}
 details{margin-top:24px;color:var(--mut);font-size:14px}
 </style></head><body><div class="band">
 <h1><b>Shortage</b> Dashboard</h1>
-<p class="sub">ارفع الشيتين، والداش بورد هتطلّع المناديب اللي عليهم فلوس تلقائي.</p>
+<p class="sub">Upload both sheets and the dashboard will list the stars with outstanding wallet balances automatically.</p>
 <div class="trays">
-<label class="tray" id="t1"><input type="file" id="f1" accept=".xlsx,.xls,.csv"><button type="button" class="x" id="x1" title="مسح الملف">×</button><h3>1. Stars_Export</h3><p id="s1">اضغط أو اسحب الملف هنا</p></label>
-<label class="tray" id="t2"><input type="file" id="f2" accept=".xlsx,.xls,.csv"><button type="button" class="x" id="x2" title="مسح الملف">×</button><h3>2. Attempts_Export</h3><p id="s2">اضغط أو اسحب الملف هنا</p></label>
+<label class="tray" id="t1"><input type="file" id="f1" accept=".xlsx,.xls,.csv"><button type="button" class="x" id="x1" title="Remove file">×</button><h3>1. Stars_Export</h3><p id="s1">Click or drop the file here</p></label>
+<label class="tray" id="t2"><input type="file" id="f2" accept=".xlsx,.xls,.csv"><button type="button" class="x" id="x2" title="Remove file">×</button><h3>2. Attempts_Export</h3><p id="s2">Click or drop the file here</p></label>
 </div>
 <div class="row">
-<span>شرط Star Wallet:</span>
-<select id="op"><option value="ge" selected>أكبر من أو يساوي</option><option value="le">أقل من أو يساوي</option><option value="all">بدون شرط</option></select>
+<span>Star Wallet condition:</span>
+<select id="op"><option value="ge" selected>Greater than or equal</option><option value="le">Less than or equal</option><option value="all">No condition</option></select>
 <input type="number" id="thr" value="40" style="width:110px">
-<span>ج</span>
-<button id="dl" disabled>تحميل Excel</button>
-<button id="cp" class="sec" disabled>نسخ الجدول</button>
+<span>EGP</span>
+<button id="dl" disabled>Download Excel</button>
+<button id="cp" class="sec" disabled>Copy table</button>
 <span id="note" class="sub" style="margin:0"></span>
 </div>
 <div class="kpis" id="kpis"></div>
-<div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table><div class="msg" id="msg">ارفع الملفين علشان تظهر النتيجة.</div></div>
-<details><summary>قواعد الفلترة المستخدمة</summary><p id="rules"></p></details>
+<div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table><div class="msg" id="msg">Upload both files to see the result.</div></div>
+<details><summary>Filtering rules</summary><p id="rules"></p></details>
 </div>
 <script>
 /*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -83,16 +83,16 @@ const COLS=['Star Id','Full Name','Hub','Star Fawry Id','Star Wallet','Contracto
 const FM=/^\s*(box\s*)?fm\s*[-(&\s]/i;
 const $=id=>document.getElementById(id);
 let stars=null,att=null,out=[],stat={};
-$('rules').textContent='حذف '+HUBS.length+' هب، وأي هب فيه Box، وأي اسم مندوب يبدأ بـ FM- أو فيه Box، و'+CONS.length+' مكتب من Contractor، ثم حذف أي Star Id موجود في Attempts_Export (الملوّنين في Duplicate)، ثم شرط Star Wallet.';
+$('rules').textContent='Removes '+HUBS.length+' listed hubs and any hub containing Box, any star name starting with FM- or containing Box, and '+CONS.length+' listed contractors; then removes any Star Id found in Attempts_Export; then applies the Star Wallet condition, sorted from highest to lowest.';
 const key=(row,name)=>{const n=norm(name).replace(/\s/g,'');return Object.keys(row).find(k=>norm(k).replace(/\s/g,'')===n)};
 async function read(file){const wb=XLSX.read(await file.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{defval:''})}
 const id=v=>String(v??'').trim().replace(/\.0$/,'');
 function setup(n){const inp=$('f'+n),t=$('t'+n),s=$('s'+n);
  ['dragover','dragenter'].forEach(e=>t.addEventListener(e,()=>t.classList.add('drag')));['dragleave','drop'].forEach(e=>t.addEventListener(e,()=>t.classList.remove('drag')));
- $('x'+n).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();inp.value='';if(n==1)stars=null;else att=null;s.textContent='اضغط أو اسحب الملف هنا';t.classList.remove('ok');out=[];$('kpis').innerHTML='';$('th').innerHTML='';$('tb').innerHTML='';$('msg').style.display='';$('msg').textContent='ارفع الملفين علشان تظهر النتيجة.';$('note').textContent='';$('dl').disabled=$('cp').disabled=true});
- inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;s.textContent='جاري القراءة…';
-  try{const rows=await read(f);if(n==1)stars=rows;else att=rows;s.textContent=f.name+' — '+rows.length.toLocaleString()+' صف';t.classList.add('ok');run()}
-  catch(e){s.innerHTML='<span class="err">تعذر قراءة الملف</span>'}})}
+ $('x'+n).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();inp.value='';if(n==1)stars=null;else att=null;s.textContent='Click or drop the file here';t.classList.remove('ok');out=[];$('kpis').innerHTML='';$('th').innerHTML='';$('tb').innerHTML='';$('msg').style.display='';$('msg').textContent='Upload both files to see the result.';$('note').textContent='';$('dl').disabled=$('cp').disabled=true});
+ inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;s.textContent='Reading…';
+  try{const rows=await read(f);if(n==1)stars=rows;else att=rows;s.textContent=f.name+' — '+rows.length.toLocaleString()+' rows';t.classList.add('ok');run()}
+  catch(e){s.innerHTML='<span class="err">Could not read the file</span>'}})}
 setup(1);setup(2);
 ['op','thr'].forEach(i=>$(i).addEventListener('input',run));
 function run(){
@@ -100,7 +100,7 @@ function run(){
  const r0=stars[0]||{},km={};for(const c of COLS)km[c]=key(r0,c);
  const miss=COLS.filter(c=>!km[c]);
  const ak=key(att[0]||{},'Star Id');
- if(miss.length||!ak){$('msg').style.display='';$('msg').innerHTML='<span class="err"></span>';$('msg').firstChild.textContent='أعمدة ناقصة: '+[...miss,...(ak?[]:['Star Id في Attempts_Export'])].join('، ');return}
+ if(miss.length||!ak){$('msg').style.display='';$('msg').innerHTML='<span class="err"></span>';$('msg').firstChild.textContent='Missing columns: '+[...miss,...(ak?[]:['Star Id in Attempts_Export'])].join(', ');return}
  let a=stars.map(r=>{const o={};for(const c of COLS)o[c]=r[km[c]];return o});
  stat={total:a.length};
  a=a.filter(r=>!HS.has(norm(r.Hub))&&!/box/i.test(String(r.Hub)));stat.hub=stat.total-a.length;
@@ -115,12 +115,12 @@ function run(){
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function render(){
  const sum=out.reduce((s,r)=>s+(parseFloat(r['Star Wallet'])||0),0);
- const K=[['النتيجة النهائية',out.length,1],['إجمالي Wallet',Math.round(sum).toLocaleString()+' ج'],['Stars_Export',stat.total],['محذوف (Hub)',stat.hub],['محذوف (FM)',stat.fm],['محذوف (Contractor)',stat.con],['IDs في Attempts',stat.att],['مالهمش Attempts',stat.match]];
+ const K=[['Final result',out.length,1],['Total wallet',Math.round(sum).toLocaleString()+' EGP'],['Stars_Export',stat.total],['Removed (Hub)',stat.hub],['Removed (Name)',stat.fm],['Removed (Contractor)',stat.con],['IDs in Attempts',stat.att],['No attempts',stat.match]];
  $('kpis').innerHTML=K.map(k=>`<div class="k${k[2]?' main':''}"><span>${k[0]}</span><b>${typeof k[1]=='number'?k[1].toLocaleString():k[1]}</b></div>`).join('');
  $('th').innerHTML='<tr><th>#</th>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr>';
  $('tb').innerHTML=out.slice(0,3000).map((r,i)=>'<tr><td class="n">'+(i+1)+'</td>'+COLS.map(c=>`<td${c=='Full Name'||c=='Hub'||c=='Contractor'?'':' class="n"'}>${esc(r[c])}</td>`).join('')+'</tr>').join('');
- $('msg').style.display=out.length?'none':'';$('msg').textContent='لا يوجد مناديب مطابقين للشروط.';
- $('note').textContent=out.length>3000?'يعرض أول 3000 صف، التحميل فيه الكل':'';
+ $('msg').style.display=out.length?'none':'';$('msg').textContent='No stars match the conditions.';
+ $('note').textContent=out.length>3000?'Showing first 3,000 rows; the download includes all':'';
  $('dl').disabled=$('cp').disabled=!out.length}
 let dlns=null;
 async function getDl(){if(dlns)return dlns;for(let i=0;i<20&&!window.claude?.use;i++)await new Promise(r=>setTimeout(r,250));try{dlns=await window.claude?.use?.('downloads')}catch(e){}return dlns}getDl();
@@ -129,10 +129,10 @@ $('dl').addEventListener('click',async()=>{
  const data=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  const d=new Date().toISOString().slice(0,10);
  const fn='Shortage_'+d+'.xlsx';const ns=await getDl();
- if(ns){try{await ns.save({filename:fn,data});$('note').textContent='تم التحميل';return}catch(e){}}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=fn;document.body.appendChild(a);a.click();a.remove();$('note').textContent='لو التحميل ما بدأش، استخدم زرار نسخ الجدول'}catch(e){$('note').textContent='لم يتم التحميل'}});
+ if(ns){try{await ns.save({filename:fn,data});$('note').textContent='Downloaded';return}catch(e){}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=fn;document.body.appendChild(a);a.click();a.remove();$('note').textContent='If the download did not start, use Copy table'}catch(e){$('note').textContent='Download failed'}});
 $('cp').addEventListener('click',async()=>{
  const txt=[COLS.join('\t'),...out.map(r=>COLS.map(c=>String(r[c]??'')).join('\t'))].join('\n');
- try{await navigator.clipboard.writeText(txt);$('note').textContent='تم النسخ — الصق في Excel'}catch(e){$('note').textContent='النسخ غير متاح'}});
+ try{await navigator.clipboard.writeText(txt);$('note').textContent='Copied — paste into Excel'}catch(e){$('note').textContent='Copy not available'}});
 }
 </script></body></html>
