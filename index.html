@@ -95,7 +95,7 @@ details{margin-top:24px;color:var(--mut);font-size:14px}
 <div class="kpis" id="akpis"></div>
 <h3 style="margin:8px 0">By hub</h3><div class="scroll" style="max-height:60vh;margin-bottom:24px"><table><thead id="hth"></thead><tbody id="htb"></tbody></table></div>
 <div class="msg" id="amsg">Upload Attempts_Export to see the result.</div>
-<details><summary>Filtering rules</summary><p>Keeps only rows whose Warehouse Name is one of the listed LM hubs; removes rows whose Star Name starts with FM, or starts with LH followed by a space. By hub: Shipments = unique tracking numbers, Stars = unique Star IDs per Warehouse Name. The total stars count each star once even if they worked in more than one hub.</p></details>
+<details><summary>Filtering rules</summary><p>Keeps only rows whose Warehouse Name is one of the listed LM hubs; removes rows whose Star Name starts with FM, or starts with LH followed by a space. By hub: Shipments = number of attempt rows, Stars = unique Star Names per Warehouse Name; totals are the sum of the hubs. Hubs are listed in the same order as the hub list.</p></details>
 </div></section></main></div>
 <script>{const go=()=>{const h=location.hash.slice(1)||'shortage';const id=['shortage','report-lm','lm-attempts'].includes(h)?h:'shortage';document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id=='p-'+id));const on={'shortage':['n-shortage'],'report-lm':['n-report-lm','n-lm-stars'],'lm-attempts':['n-report-lm','n-lm-attempts']}[id];document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',on.includes(a.id)))};addEventListener('hashchange',go);go()}</script>
 <script>
@@ -124,6 +124,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 </script><script>
 {
 window.pickSheet=(wb,need)=>{for(const n of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,range:0,blankrows:false})[0]||[];if(r.some(c=>String(c).toLowerCase().replace(/\s/g,'')===need))return wb.Sheets[n]}return wb.Sheets[wb.SheetNames[0]]};
+window.hubOrd=(L)=>{const m=new Map(L.map((h,i)=>[String(h).toLowerCase().replace(/\s+/g,' ').trim(),i]));return h=>{const k=String(h).toLowerCase().replace(/\s+/g,' ').trim();return m.has(k)?m.get(k):1e6}};
 const HUBS=`03DSP-Elsadat Hub|03-OC Hub|03-Badrsheen Hub|03- Hadayek Al Ahram|Box FM-Nasr City|FM & Reverse Hub|FM Abo Rawash|FM Alex|FM-Downtown|FM-Maadi|FM-Mansoura|FM-Monufia|FM-New Cairo|FM-Obour|FM-Sharkia Hub|FM-Tanta|Box-Agamy Hub|Box-Alexandria Hub|Box-Assiut Hub|Box-Aswan Hub|Box-Banha Hub|Box-Behira Hub|Box-Beni Suef Hub|Box-Damietta Hub|Box-Fayoum Hub|Box-Giza Hub|Box-Hurghada Hub|Box-Ismailia Hub|Box-Kafr El Sheikh Hub|Box-Luxor Hub|Box-Mansoura Hub|Box-Minya Hub|Box-Monufia Hub|Box-Nasr City Hub|Box-Qena Hub|Box-Sharkia Hub|Box-Sharm El-Sheikh Hub|Box-Sohag Hub|Box-Suez Hub|Box-Tanta Hub`.split('|');
 const CONS=`Adeeb|Afokato|Al Avocato|Al Forat w Al Neil|Arab Express|ATM|Awad El Gouhary|Black Horse|Bosta Fleet|Bryanston|Corner|Delivery Shop|Driva|Eagles|Easy Car|El Abtal|El Nour|El Okaily|ElNoor|El-Saied|ELTohamy|Express Egy|Family|Faster|Fighter|First vision|Fleetify|GIS Logistics|Hashtag|ILLA|Maxab|Meshwary|Moga|Mohamden|Mokhles|Next Move|One Way|Owned Fleet – FM|Performance|Re7la|Rido|Rocket|Smart Ways|Soft Courier|Speed Zu|SuperJet|Talent Port|Tanta Car|Teleport|Trio|Truckcel|Yalla fel Seka|Zagel`.split('|');
 const norm=s=>String(s??'').toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').trim();
@@ -185,7 +186,7 @@ $('cp').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(txt);$('note').textContent='Copied — paste into Excel'}catch(e){$('note').textContent='Copy not available'}});
 }
 </script><script>{
-const KEEP=`03DSP-Elsadat Hub|3rd settelment|Al Waha hub|Alexandria Hub|Asher Hub|Assiut Hub|Aswan Hub|Banha Hub|Bani Mazar Hub|Behira Hub|Beni Suef Hub|Dikernis Hub|Domiatta Hub|Downtown Hub|Edfo Hub|El Obour Hub|El Quseir Hub|ElAgamy Hub|ElMahala Hub|El-Mansoura Hub|El-Sharkia Hub|Faisal Hub|Faqous Hub|Fayoum Hub|Gesr Elsuez Hub|Hadayk El Ahram Hub|Hadayk October|Haram Hub|Hawamdya Hub|Heliopolis Hub|Helwan Hub|Huarghada Hub|Imbaba Hub|Ismailia Hub|Kafrelsheikh Hub|Katamya-New Hub|Khorshid Hub|Luxor Hub|Maadi Hub|Madinaty Hub|Mansoura-Talkha Hub|Marg Hub|Matrouh Hub|Minya Hub|Mohandseen Hub|Mokattam Hub|Monufia Hub|Nagaa Hammadi Hub|New Giza|New Giza Hub|Nasr City Hub|New Cairo Hub|New October Hub|New Valley Hub|October Hub|Port Said Hub|Qalyoub Hub|Qena Hub|Sharm EL Sheikh Hub|Sheraton Hub|Shobra Hub|Shorouk Hub|Smouha Hub|Sohag Hub|Suez Hub|Tanta Hub|Zahraa El Maadi Hub|Zahraa Nasr City Hub`.split('|');
+const KEEP=`03DSP-Elsadat Hub|3rd settelment|Al Waha hub|Alexandria Hub|Asher Hub|Assiut Hub|Aswan Hub|Banha Hub|Bani Mazar Hub|Behira Hub|Beni Suef Hub|Dikernis Hub|Domiatta Hub|Downtown Hub|Edfo Hub|El Obour Hub|El Quseir Hub|ElAgamy Hub|ElMahala Hub|El-Mansoura Hub|El-Sharkia Hub|Faisal Hub|Faqous Hub|Fayoum Hub|Gesr Elsuez Hub|Hadayk El Ahram Hub|Hadayk October|Haram Hub|Hawamdya Hub|Heliopolis Hub|Helwan Hub|Huarghada Hub|Imbaba Hub|Ismailia Hub|Kafrelsheikh Hub|Katamya-New Hub|Khorshid Hub|Luxor Hub|Maadi Hub|Madinaty Hub|Mansoura-Talkha Hub|Marg Hub|Matrouh Hub|Minya Hub|Mohandseen Hub|Mokattam Hub|Monufia Hub|Nagaa Hammadi Hub|Nasr City Hub|New Cairo Hub|New Giza|New Giza Hub|New October Hub|New Valley Hub|October Hub|Port Said Hub|Qalyoub Hub|Qena Hub|Sharm EL Sheikh Hub|Sheraton Hub|Shobra Hub|Shorouk Hub|Smouha Hub|Sohag Hub|Suez Hub|Tanta Hub|Zahraa El Maadi Hub|Zahraa Nasr City Hub`.split('|');
 const CON=['SuperJet','Bosta Fleet'];
 const VEH=new Set(['Sedan','Motorbike','Van','Bosta Van','tricycle','Bosta tricycle'].map(v=>String(v).toLowerCase().replace(/\s+/g,' ').trim()));
 const norm=s=>String(s??'').toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').trim();
@@ -216,7 +217,7 @@ function run(){
  b=a.length;a=a.filter(r=>KS.has(norm(r.Hub))&&!/box/i.test(String(r.Hub))&&!/(^|[^a-z])fm([^a-z]|$)/i.test(String(r.Hub)));st.hub=b-a.length;
  b=a.length;a=a.filter(r=>!FM.test(String(r['Full Name']))&&!/box/i.test(String(r['Full Name'])));st.fm=b-a.length;
  b=a.length;a=a.filter(r=>!CS.has(norm(r.Contractor)));st.con=b-a.length;
- {const M=new Map();for(const r of a){if(!/^(true|yes|1|active)$/i.test(String(r['Is Active']).trim()))continue;const h=String(r.Hub).trim();if(!M.has(h))M.set(h,new Set());M.get(h).add(norm(r['Star Id']))}allHub=[...M].map(([k,v])=>({Hub:k,Stars:v.size})).sort((x,y)=>y.Stars-x.Stars)}
+ {const M=new Map();for(const r of a){if(!/^(true|yes|1|active)$/i.test(String(r['Is Active']).trim()))continue;const h=String(r.Hub).trim();if(!M.has(h))M.set(h,new Set());M.get(h).add(norm(r['Star Id']))}allHub=[...M].map(([k,v])=>({Hub:k,Stars:v.size})).sort((x,y)=>hubOrd(KEEP)(x.Hub)-hubOrd(KEEP)(y.Hub))}
  b=a.length;a=a.filter(r=>VEH.has(String(r['Vehicle Type']??'').toLowerCase().replace(/\s+/g,' ').trim()));st.veh=b-a.length;
  const [y,m]=($('lmon').value||'').split('-').map(Number);const from=new Date(y,m-1,1),next=new Date(y,m,1);
  a=a.filter(r=>r._d&&r._d>=from&&r._d<next);st.month=a.length;
@@ -229,7 +230,7 @@ function run(){
  const have=new Set(out.map(r=>norm(r['Star Id'])));let nf=[];st.re=0;
  for(const k of RE){const o=all.get(k);if(!o){nf.push(k);continue}if(have.has(k)){out.find(r=>norm(r['Star Id'])==k).Type='New + Reactivate';st.re++;continue}o.Type='Reactivate';out.push(o);have.add(k);st.re++}
  {today=fmt(last);const td=out;
- const g=(f)=>{const M=new Map();for(const r of td){const k=String(r[f]??'').trim()||'(blank)';M.set(k,(M.get(k)||0)+1)}return [...M].map(([k,v])=>({[f]:k,'New stars':v})).sort((x,y)=>y['New stars']-x['New stars'])};todHub=g('Hub');todCon=g('Contractor');st.today=td.length}
+ const g=(f)=>{const M=new Map();for(const r of td){const k=String(r[f]??'').trim()||'(blank)';M.set(k,(M.get(k)||0)+1)}const L=[...M].map(([k,v])=>({[f]:k,'New stars':v}));const o=hubOrd(KEEP);return f=='Hub'?L.sort((x,y)=>o(x.Hub)-o(y.Hub)):L.sort((x,y)=>y['New stars']-x['New stars'])};todHub=g('Hub');todCon=g('Contractor');st.today=td.length}
  $('lremiss').textContent=nf.length?'Not found in the file: '+nf.join(', '):'';render()}
 function render(){
  const K=[['Final total',out.length,1],['New on '+(today||'—'),st.today||0,1],['Reactivate',st.re||0],['Created this month',st.month],['Matched pasted data',st.dup],['Pasted values',st.paste],['Uploaded rows',st.total],['Removed (Hub)',st.hub],['Removed (Name)',st.fm],['Removed (Contractor)',st.con],['Removed (Vehicle)',st.veh]];
@@ -256,7 +257,7 @@ $('lcp').addEventListener('click',async()=>{const p=plain();const txt=[COLS.join
  try{await navigator.clipboard.writeText(txt);$('lnote').textContent='Copied — paste into Excel'}catch(e){$('lnote').textContent='Copy not available'}});
 }
 </script><script>{
-const KEEP=`03DSP-Elsadat Hub|3rd settelment|Al Waha hub|Alexandria Hub|Asher Hub|Assiut Hub|Aswan Hub|Banha Hub|Bani Mazar Hub|Behira Hub|Beni Suef Hub|Dikernis Hub|Domiatta Hub|Downtown Hub|Edfo Hub|El Obour Hub|El Quseir Hub|ElAgamy Hub|ElMahala Hub|El-Mansoura Hub|El-Sharkia Hub|Faisal Hub|Faqous Hub|Fayoum Hub|Gesr Elsuez Hub|Hadayk El Ahram Hub|Hadayk October|Haram Hub|Hawamdya Hub|Heliopolis Hub|Helwan Hub|Huarghada Hub|Imbaba Hub|Ismailia Hub|Kafrelsheikh Hub|Katamya-New Hub|Khorshid Hub|Luxor Hub|Maadi Hub|Madinaty Hub|Mansoura-Talkha Hub|Marg Hub|Matrouh Hub|Minya Hub|Mohandseen Hub|Mokattam Hub|Monufia Hub|Nagaa Hammadi Hub|New Giza|New Giza Hub|Nasr City Hub|New Cairo Hub|New October Hub|New Valley Hub|October Hub|Port Said Hub|Qalyoub Hub|Qena Hub|Sharm EL Sheikh Hub|Sheraton Hub|Shobra Hub|Shorouk Hub|Smouha Hub|Sohag Hub|Suez Hub|Tanta Hub|Zahraa El Maadi Hub|Zahraa Nasr City Hub`.split('|');
+const KEEP=`03DSP-Elsadat Hub|3rd settelment|Al Waha hub|Alexandria Hub|Asher Hub|Assiut Hub|Aswan Hub|Banha Hub|Bani Mazar Hub|Behira Hub|Beni Suef Hub|Dikernis Hub|Domiatta Hub|Downtown Hub|Edfo Hub|El Obour Hub|El Quseir Hub|ElAgamy Hub|ElMahala Hub|El-Mansoura Hub|El-Sharkia Hub|Faisal Hub|Faqous Hub|Fayoum Hub|Gesr Elsuez Hub|Hadayk El Ahram Hub|Hadayk October|Haram Hub|Hawamdya Hub|Heliopolis Hub|Helwan Hub|Huarghada Hub|Imbaba Hub|Ismailia Hub|Kafrelsheikh Hub|Katamya-New Hub|Khorshid Hub|Luxor Hub|Maadi Hub|Madinaty Hub|Mansoura-Talkha Hub|Marg Hub|Matrouh Hub|Minya Hub|Mohandseen Hub|Mokattam Hub|Monufia Hub|Nagaa Hammadi Hub|Nasr City Hub|New Cairo Hub|New Giza|New Giza Hub|New October Hub|New Valley Hub|October Hub|Port Said Hub|Qalyoub Hub|Qena Hub|Sharm EL Sheikh Hub|Sheraton Hub|Shobra Hub|Shorouk Hub|Smouha Hub|Sohag Hub|Suez Hub|Tanta Hub|Zahraa El Maadi Hub|Zahraa Nasr City Hub`.split('|');
 const norm=s=>String(s??'').toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').trim();
 const KS=new Set(KEEP.map(norm));
 const $=id=>document.getElementById(id);
@@ -276,9 +277,9 @@ function run(){
  b=a.length;a=a.filter(r=>{const n=String(r[nk]??'').trimStart();return !/^fm/i.test(n)&&!/^lh /i.test(n)});st.name=b-a.length;
  out=a;
  const tk=cols.find(c=>/^tracking/i.test(c.trim())),sk=key(r0,'Star ID');const H=new Map();
- for(const r of out){const h=String(r[wk]).trim();let o=H.get(h);if(!o)H.set(h,o={s:new Set(),st:new Set(),n:0});o.n++;o.s.add(tk?String(r[tk]).trim():o.n);o.st.add(sk?String(r[sk]).trim():String(r[nk]).trim())}
- hub=[...H].map(([h,o])=>({Hub:h,Shipments:o.s.size,Stars:o.st.size})).sort((x,y)=>y.Shipments-x.Shipments);
- st.ship=hub.reduce((x,r)=>x+r.Shipments,0);st.stars=new Set(out.map(r=>sk?String(r[sk]).trim():String(r[nk]).trim())).size;st.hubs=hub.length;render()}
+ for(const r of out){const h=String(r[wk]).trim();let o=H.get(h);if(!o)H.set(h,o={st:new Set(),n:0});o.n++;o.st.add(String(r[nk]).trim())}
+ const ord=hubOrd(KEEP);hub=[...H].map(([h,o])=>({Hub:h,Shipments:o.n,Stars:o.st.size})).sort((x,y)=>ord(x.Hub)-ord(y.Hub)||x.Hub.localeCompare(y.Hub));
+ st.ship=hub.reduce((x,r)=>x+r.Shipments,0);st.stars=hub.reduce((x,r)=>x+r.Stars,0);st.hubs=hub.length;render()}
 function render(){
  const K=[['Shipments',st.ship,1],['Stars',st.stars,1],['Hubs',st.hubs],['Rows after filters',out.length],['Uploaded rows',st.total],['Removed (Warehouse)',st.hub],['Removed (Star Name)',st.name]];
  $('akpis').innerHTML=K.map(k=>`<div class="k${k[2]?' main':''}"><span>${k[0]}</span><b>${k[1].toLocaleString()}</b></div>`).join('');
