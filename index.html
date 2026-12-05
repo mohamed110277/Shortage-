@@ -85,7 +85,7 @@ details{margin-top:24px;color:var(--mut);font-size:14px}
 </div>
 <h3 style="margin:8px 0">New stars this month</h3>
 <div class="scroll"><table><thead id="lth"></thead><tbody id="ltb"></tbody></table><div class="msg" id="lmsg">Upload the stars export to see the result.</div></div>
-<details><summary>Filtering rules</summary><p>Keeps the 10 listed columns; keeps only the listed hubs; removes star names starting with FM- or containing Box; removes contractors SuperJet and Bosta Fleet; keeps only vehicle types Sedan, Motorbike, Van, Bosta Van, tricycle and Bosta tricycle; keeps stars whose Joined At is from the 1st of the chosen month up to the latest date in the file; then removes any star matching a pasted value (Star Id, Star Fawry Id, Email or Full Name). Today = everything in the final table: new stars this month that are not in the Existing data box, plus the Reactivate stars; counted by hub and by contractor. All stars by hub counts unique active Star Ids (Is Active = True) per hub after the hub, name and contractor filters (all vehicle types). Reactivate Star Ids are looked up in the whole uploaded file (no filters) and added to the final table with Type = Reactivate.</p></details>
+<details><summary>Filtering rules</summary><p>Keeps the 10 listed columns; keeps only the listed hubs; removes star names starting with FM (e.g. FM-, FMBS-, FMMIN-) or containing Box; removes contractors SuperJet and Bosta Fleet; keeps only vehicle types Sedan, Motorbike, Van, Bosta Van, tricycle and Bosta tricycle; keeps stars whose Joined At is from the 1st of the chosen month up to the latest date in the file; then removes any star matching a pasted value (Star Id, Star Fawry Id, Email or Full Name). Today = everything in the final table: new stars this month that are not in the Existing data box, plus the Reactivate stars; counted by hub and by contractor. All stars by hub counts unique active Star Ids (Is Active = True) per hub after the hub, name and contractor filters (all vehicle types). Reactivate Star Ids are looked up in the whole uploaded file (no filters) and added to the final table with Type = Reactivate.</p></details>
 </div></section>
 <section class="page" id="p-lm-attempts"><div class="band">
 <h1><b>Report LM</b></h1>
@@ -191,7 +191,7 @@ const VEH=new Set(['Sedan','Motorbike','Van','Bosta Van','tricycle','Bosta tricy
 const norm=s=>String(s??'').toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').trim();
 const KS=new Set(KEEP.map(norm)),CS=new Set(CON.map(norm));
 const COLS=['Star Id','Full Name','Hub','Star Fawry Id','Joined At','Email','Vehicle Type','Is Active','Star Zone','Contractor','Type'];
-const FM=/^\s*(box\s*)?fm\s*[-(&\s]/i;
+const FM=/^\s*(box\s*)?fm/i;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=null,out=[],st={},allHub=[],todHub=[],todCon=[],today='';
