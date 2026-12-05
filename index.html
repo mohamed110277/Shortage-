@@ -78,8 +78,14 @@ details{margin-top:24px;color:var(--mut);font-size:14px}
 <p id="lremiss" class="sub" style="margin:0 0 8px"></p>
 <div class="row"><button id="ldl" disabled>Download Excel</button><button id="lcp" class="sec" disabled>Copy table</button><button id="lclr" class="sec">Clear pasted data</button><span id="lnote" class="sub" style="margin:0"></span></div>
 <div class="kpis" id="lkpis"></div>
+<div id="lsum" style="display:none;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:24px">
+<div><h3 style="margin:8px 0" id="lh1">New stars today by hub</h3><div class="scroll" style="max-height:50vh"><table><thead><tr><th>Hub</th><th>New stars</th></tr></thead><tbody id="lt1b"></tbody></table></div></div>
+<div><h3 style="margin:8px 0" id="lh2">New stars today by contractor</h3><div class="scroll" style="max-height:50vh"><table><thead><tr><th>Contractor</th><th>New stars</th></tr></thead><tbody id="lt2b"></tbody></table></div></div>
+<div><h3 style="margin:8px 0">All stars by hub</h3><div class="scroll" style="max-height:50vh"><table><thead><tr><th>Hub</th><th>Stars</th></tr></thead><tbody id="lt3b"></tbody></table></div></div>
+</div>
+<h3 style="margin:8px 0">New stars this month</h3>
 <div class="scroll"><table><thead id="lth"></thead><tbody id="ltb"></tbody></table><div class="msg" id="lmsg">Upload the stars export to see the result.</div></div>
-<details><summary>Filtering rules</summary><p>Keeps the 10 listed columns; keeps only the listed hubs; removes star names starting with FM- or containing Box; removes contractors SuperJet and Bosta Fleet; keeps only vehicle types Sedan, Motorbike, Van, Bosta Van, tricycle and Bosta tricycle; keeps stars whose Joined At is from the 1st of the chosen month up to the latest date in the file; then removes any star matching a pasted value (Star Id, Star Fawry Id, Email or Full Name). Reactivate Star Ids are looked up in the whole uploaded file (no filters) and added to the final table with Type = Reactivate.</p></details>
+<details><summary>Filtering rules</summary><p>Keeps the 10 listed columns; keeps only the listed hubs; removes star names starting with FM- or containing Box; removes contractors SuperJet and Bosta Fleet; keeps only vehicle types Sedan, Motorbike, Van, Bosta Van, tricycle and Bosta tricycle; keeps stars whose Joined At is from the 1st of the chosen month up to the latest date in the file; then removes any star matching a pasted value (Star Id, Star Fawry Id, Email or Full Name). Today = the latest Joined At date in the file for the chosen month; the today tables count New stars (not Reactivate) on that day by hub and by contractor. All stars by hub counts unique Star Ids per hub right after the hub filter. Reactivate Star Ids are looked up in the whole uploaded file (no filters) and added to the final table with Type = Reactivate.</p></details>
 </div></section>
 <section class="page" id="p-lm-attempts"><div class="band">
 <h1><b>Report LM</b></h1>
@@ -125,7 +131,7 @@ const COLS=['Star Id','Full Name','Hub','Star Fawry Id','Star Wallet','Contracto
 const FM=/^\s*(box\s*)?fm\s*[-(&\s]/i;
 const $=id=>document.getElementById(id);
 let stars=null,att=null,out=[],stat={};
-$('rules').textContent='Removes '+HUBS.length+' listed hubs and any hub containing Box, any star name starting with FM- or containing Box, and '+CONS.length+' listed contractors; then removes any Star Id found in Attempts_Export; then applies the Star Wallet condition, sorted from highest to lowest.';
+$('rules').textContent='Removes '+HUBS.length+' listed hubs and any hub containing Box or FM, any star name starting with FM- or containing Box, and '+CONS.length+' listed contractors; then removes any Star Id found in Attempts_Export; then applies the Star Wallet condition, sorted from highest to lowest.';
 const key=(row,name)=>{const n=norm(name).replace(/\s/g,'');return Object.keys(row).find(k=>norm(k).replace(/\s/g,'')===n)};
 async function read(file){const wb=XLSX.read(await file.arrayBuffer());const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{defval:''})}
 const id=v=>String(v??'').trim().replace(/\.0$/,'');
@@ -145,7 +151,7 @@ function run(){
  if(miss.length||!ak){$('msg').style.display='';$('msg').innerHTML='<span class="err"></span>';$('msg').firstChild.textContent='Missing columns: '+[...miss,...(ak?[]:['Star Id in Attempts_Export'])].join(', ');return}
  let a=stars.map(r=>{const o={};for(const c of COLS)o[c]=r[km[c]];return o});
  stat={total:a.length};
- a=a.filter(r=>!HS.has(norm(r.Hub))&&!/box/i.test(String(r.Hub)));stat.hub=stat.total-a.length;
+ a=a.filter(r=>!HS.has(norm(r.Hub))&&!/box/i.test(String(r.Hub))&&!/(^|[^a-z])fm([^a-z]|$)/i.test(String(r.Hub)));stat.hub=stat.total-a.length;
  let b=a.length;a=a.filter(r=>!FM.test(String(r['Full Name']))&&!/box/i.test(String(r['Full Name'])));stat.fm=b-a.length;
  b=a.length;a=a.filter(r=>!CS.has(norm(r.Contractor)));stat.con=b-a.length;
  const ids=new Set(att.map(r=>id(r[ak])).filter(Boolean));stat.att=ids.size;
@@ -178,7 +184,7 @@ $('cp').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(txt);$('note').textContent='Copied — paste into Excel'}catch(e){$('note').textContent='Copy not available'}});
 }
 </script><script>{
-const KEEP=`03DSP-Elsadat Hub|3rd settelment|Al Waha hub|Alexandria Hub|Asher Hub|Assiut Hub|Aswan Hub|Banha Hub|Bani Mazar Hub|Behira Hub|Beni Suef Hub|Dikernis Hub|Domiatta Hub|Downtown Hub|Edfo Hub|El Obour Hub|El Quseir Hub|ElAgamy Hub|ElMahala Hub|El-Mansoura Hub|El-Sharkia Hub|Faisal Hub|Faqous Hub|Fayoum Hub|Gesr Elsuez Hub|Hadayk El Ahram Hub|Hadayk October|Haram Hub|Hawamdya Hub|Heliopolis Hub|Helwan Hub|Huarghada Hub|Imbaba Hub|Ismailia Hub|Kafrelsheikh Hub|Katamya-New Hub|Khorshid Hub|Luxor Hub|Maadi Hub|Madinaty Hub|Mansoura-Talkha Hub|Marg Hub|Matrouh Hub|Minya Hub|Mohandseen Hub|Mokattam Hub|Monufia Hub|Nagaa Hammadi Hub|Nasr City Hub|New Cairo Hub|New October Hub|New Valley Hub|October Hub|Port Said Hub|Qalyoub Hub|Qena Hub|Sharm EL Sheikh Hub|Sheraton Hub|Shobra Hub|Shorouk Hub|Smouha Hub|Sohag Hub|Suez Hub|Tanta Hub|Zahraa El Maadi Hub|Zahraa Nasr City Hub`.split('|');
+const KEEP=`03DSP-Elsadat Hub|3rd settelment|Al Waha hub|Alexandria Hub|Asher Hub|Assiut Hub|Aswan Hub|Banha Hub|Bani Mazar Hub|Behira Hub|Beni Suef Hub|Dikernis Hub|Domiatta Hub|Downtown Hub|Edfo Hub|El Obour Hub|El Quseir Hub|ElAgamy Hub|ElMahala Hub|El-Mansoura Hub|El-Sharkia Hub|Faisal Hub|Faqous Hub|Fayoum Hub|Gesr Elsuez Hub|Hadayk El Ahram Hub|Hadayk October|Haram Hub|Hawamdya Hub|Heliopolis Hub|Helwan Hub|Huarghada Hub|Imbaba Hub|Ismailia Hub|Kafrelsheikh Hub|Katamya-New Hub|Khorshid Hub|Luxor Hub|Maadi Hub|Madinaty Hub|Mansoura-Talkha Hub|Marg Hub|Matrouh Hub|Minya Hub|Mohandseen Hub|Mokattam Hub|Monufia Hub|Nagaa Hammadi Hub|New Giza|New Giza Hub|Nasr City Hub|New Cairo Hub|New October Hub|New Valley Hub|October Hub|Port Said Hub|Qalyoub Hub|Qena Hub|Sharm EL Sheikh Hub|Sheraton Hub|Shobra Hub|Shorouk Hub|Smouha Hub|Sohag Hub|Suez Hub|Tanta Hub|Zahraa El Maadi Hub|Zahraa Nasr City Hub`.split('|');
 const CON=['SuperJet','Bosta Fleet'];
 const VEH=new Set(['Sedan','Motorbike','Van','Bosta Van','tricycle','Bosta tricycle'].map(v=>String(v).toLowerCase().replace(/\s+/g,' ').trim()));
 const norm=s=>String(s??'').toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').trim();
@@ -187,7 +193,7 @@ const COLS=['Star Id','Full Name','Hub','Star Fawry Id','Joined At','Email','Veh
 const FM=/^\s*(box\s*)?fm\s*[-(&\s]/i;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let rows=null,out=[],st={};
+let rows=null,out=[],st={},allHub=[],todHub=[],todCon=[],today='';
 const now=new Date();$('lmon').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
 const key=(r,n)=>{const k=norm(n).replace(/\s/g,'');return Object.keys(r).find(x=>norm(x).replace(/\s/g,'')===k)};
 function toDate(v){if(v instanceof Date)return v;if(typeof v=='number'){const d=XLSX.SSF.parse_date_code(v);return d?new Date(d.y,d.m-1,d.d,d.H,d.M):null}
@@ -198,7 +204,7 @@ const inp=$('lf1'),t=$('lt1'),s=$('ls1');
 inp.addEventListener('change',async()=>{const f=inp.files[0];if(!f)return;s.textContent='Reading…';
  try{const wb=XLSX.read(await f.arrayBuffer(),{cellDates:true});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});s.textContent=f.name+' — '+rows.length.toLocaleString()+' rows';t.classList.add('ok');run()}
  catch(e){s.innerHTML='<span class="err">Could not read the file</span>'}});
-$('lx1').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();inp.value='';rows=null;out=[];s.textContent='Click or drop the file here';t.classList.remove('ok');$('lkpis').innerHTML=$('lth').innerHTML=$('ltb').innerHTML='';$('lrange').textContent='';$('lmsg').style.display='';$('lmsg').textContent='Upload the stars export to see the result.';$('ldl').disabled=$('lcp').disabled=true});
+$('lx1').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();inp.value='';rows=null;out=[];s.textContent='Click or drop the file here';t.classList.remove('ok');$('lkpis').innerHTML=$('lth').innerHTML=$('ltb').innerHTML='';$('lsum').style.display='none';$('lrange').textContent='';$('lmsg').style.display='';$('lmsg').textContent='Upload the stars export to see the result.';$('ldl').disabled=$('lcp').disabled=true});
 $('lmon').addEventListener('input',run);$('lre').addEventListener('input',run);$('lpaste').addEventListener('input',run);
 $('lclr').addEventListener('click',()=>{$('lpaste').value='';run()});
 function run(){
@@ -206,7 +212,8 @@ function run(){
  const miss=COLS.filter(c=>c!='Type'&&!km[c]);if(miss.length){$('lmsg').style.display='';$('lmsg').textContent='Missing columns: '+miss.join(', ');return}
  let a=rows.map(r=>{const o={};for(const c of COLS)o[c]=r[km[c]];o._d=toDate(o['Joined At']);return o});
  st={total:a.length};let b;
- b=a.length;a=a.filter(r=>KS.has(norm(r.Hub)));st.hub=b-a.length;
+ b=a.length;a=a.filter(r=>KS.has(norm(r.Hub))&&!/box/i.test(String(r.Hub))&&!/(^|[^a-z])fm([^a-z]|$)/i.test(String(r.Hub)));st.hub=b-a.length;
+ {const M=new Map();for(const r of a){const h=String(r.Hub).trim();if(!M.has(h))M.set(h,new Set());M.get(h).add(norm(r['Star Id']))}allHub=[...M].map(([k,v])=>({Hub:k,Stars:v.size})).sort((x,y)=>y.Stars-x.Stars)}
  b=a.length;a=a.filter(r=>!FM.test(String(r['Full Name']))&&!/box/i.test(String(r['Full Name'])));st.fm=b-a.length;
  b=a.length;a=a.filter(r=>!CS.has(norm(r.Contractor)));st.con=b-a.length;
  b=a.length;a=a.filter(r=>VEH.has(String(r['Vehicle Type']??'').toLowerCase().replace(/\s+/g,' ').trim()));st.veh=b-a.length;
@@ -220,10 +227,15 @@ function run(){
  for(const r of rows){const o={};for(const c of COLS)o[c]=r[km[c]];o._d=toDate(o['Joined At']);const k=norm(o['Star Id']);if(k&&!all.has(k))all.set(k,o)}
  const have=new Set(out.map(r=>norm(r['Star Id'])));let nf=[];st.re=0;
  for(const k of RE){const o=all.get(k);if(!o){nf.push(k);continue}if(have.has(k)){out.find(r=>norm(r['Star Id'])==k).Type='New + Reactivate';st.re++;continue}o.Type='Reactivate';out.push(o);have.add(k);st.re++}
+ {const nw=out.filter(r=>/New/.test(r.Type)&&r._d);today=fmt(last);const td=nw.filter(r=>fmt(r._d)==today);
+ const g=(f)=>{const M=new Map();for(const r of td){const k=String(r[f]??'').trim()||'(blank)';M.set(k,(M.get(k)||0)+1)}return [...M].map(([k,v])=>({[f]:k,'New stars':v})).sort((x,y)=>y['New stars']-x['New stars'])};todHub=g('Hub');todCon=g('Contractor');st.today=td.length}
  $('lremiss').textContent=nf.length?'Not found in the file: '+nf.join(', '):'';render()}
 function render(){
- const K=[['Final total',out.length,1],['Reactivate',st.re||0],['Created this month',st.month],['Matched pasted data',st.dup],['Pasted values',st.paste],['Uploaded rows',st.total],['Removed (Hub)',st.hub],['Removed (Name)',st.fm],['Removed (Contractor)',st.con],['Removed (Vehicle)',st.veh]];
+ const K=[['Final total',out.length,1],['New on '+(today||'—'),st.today||0,1],['Reactivate',st.re||0],['Created this month',st.month],['Matched pasted data',st.dup],['Pasted values',st.paste],['Uploaded rows',st.total],['Removed (Hub)',st.hub],['Removed (Name)',st.fm],['Removed (Contractor)',st.con],['Removed (Vehicle)',st.veh]];
  $('lkpis').innerHTML=K.map(k=>`<div class="k${k[2]?' main':''}"><span>${k[0]}</span><b>${k[1].toLocaleString()}</b></div>`).join('');
+ const tr=(L,f,v)=>L.map(r=>`<tr><td>${esc(r[f])}</td><td class="n">${r[v].toLocaleString()}</td></tr>`).join('')+`<tr style="font-weight:700"><td>Total</td><td class="n">${L.reduce((x,r)=>x+r[v],0).toLocaleString()}</td></tr>`;
+ $('lsum').style.display='grid';$('lh1').textContent='New stars on '+(today||'—')+' by hub';$('lh2').textContent='New stars on '+(today||'—')+' by contractor';
+ $('lt1b').innerHTML=tr(todHub,'Hub','New stars');$('lt2b').innerHTML=tr(todCon,'Contractor','New stars');$('lt3b').innerHTML=tr(allHub,'Hub','Stars');
  $('lth').innerHTML='<tr><th>#</th>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr>';
  $('ltb').innerHTML=out.slice(0,3000).map((r,i)=>'<tr><td class="n">'+(i+1)+'</td>'+COLS.map(c=>`<td>${esc(c=='Joined At'?fmt(r._d):r[c])}</td>`).join('')+'</tr>').join('');
  $('lmsg').style.display=out.length?'none':'';$('lmsg').textContent='No new stars for this month.';
@@ -231,6 +243,10 @@ function render(){
 const plain=()=>out.map(r=>{const o={};for(const c of COLS)o[c]=c=='Joined At'?fmt(r._d):r[c];return o});
 $('ldl').addEventListener('click',async()=>{
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(plain(),{header:COLS}),'Report LM');
+ const tot=(L,f,v)=>[...L,{[f]:'Total',[v]:L.reduce((x,r)=>x+r[v],0)}];
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(tot(todHub,'Hub','New stars'),{header:['Hub','New stars']}),'New today by hub');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(tot(todCon,'Contractor','New stars'),{header:['Contractor','New stars']}),'New today by contractor');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(tot(allHub,'Hub','Stars'),{header:['Hub','Stars']}),'All stars by hub');
  const data=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  const fn='Report_LM_'+fmt(new Date())+'.xlsx';let ns=null;try{ns=await window.claude?.use?.('downloads')}catch(e){}
  if(ns){try{await ns.save({filename:fn,data});$('lnote').textContent='Downloaded';return}catch(e){}}
@@ -239,7 +255,7 @@ $('lcp').addEventListener('click',async()=>{const p=plain();const txt=[COLS.join
  try{await navigator.clipboard.writeText(txt);$('lnote').textContent='Copied — paste into Excel'}catch(e){$('lnote').textContent='Copy not available'}});
 }
 </script><script>{
-const KEEP=`03DSP-Elsadat Hub|3rd settelment|Al Waha hub|Alexandria Hub|Asher Hub|Assiut Hub|Aswan Hub|Banha Hub|Bani Mazar Hub|Behira Hub|Beni Suef Hub|Dikernis Hub|Domiatta Hub|Downtown Hub|Edfo Hub|El Obour Hub|El Quseir Hub|ElAgamy Hub|ElMahala Hub|El-Mansoura Hub|El-Sharkia Hub|Faisal Hub|Faqous Hub|Fayoum Hub|Gesr Elsuez Hub|Hadayk El Ahram Hub|Hadayk October|Haram Hub|Hawamdya Hub|Heliopolis Hub|Helwan Hub|Huarghada Hub|Imbaba Hub|Ismailia Hub|Kafrelsheikh Hub|Katamya-New Hub|Khorshid Hub|Luxor Hub|Maadi Hub|Madinaty Hub|Mansoura-Talkha Hub|Marg Hub|Matrouh Hub|Minya Hub|Mohandseen Hub|Mokattam Hub|Monufia Hub|Nagaa Hammadi Hub|Nasr City Hub|New Cairo Hub|New October Hub|New Valley Hub|October Hub|Port Said Hub|Qalyoub Hub|Qena Hub|Sharm EL Sheikh Hub|Sheraton Hub|Shobra Hub|Shorouk Hub|Smouha Hub|Sohag Hub|Suez Hub|Tanta Hub|Zahraa El Maadi Hub|Zahraa Nasr City Hub`.split('|');
+const KEEP=`03DSP-Elsadat Hub|3rd settelment|Al Waha hub|Alexandria Hub|Asher Hub|Assiut Hub|Aswan Hub|Banha Hub|Bani Mazar Hub|Behira Hub|Beni Suef Hub|Dikernis Hub|Domiatta Hub|Downtown Hub|Edfo Hub|El Obour Hub|El Quseir Hub|ElAgamy Hub|ElMahala Hub|El-Mansoura Hub|El-Sharkia Hub|Faisal Hub|Faqous Hub|Fayoum Hub|Gesr Elsuez Hub|Hadayk El Ahram Hub|Hadayk October|Haram Hub|Hawamdya Hub|Heliopolis Hub|Helwan Hub|Huarghada Hub|Imbaba Hub|Ismailia Hub|Kafrelsheikh Hub|Katamya-New Hub|Khorshid Hub|Luxor Hub|Maadi Hub|Madinaty Hub|Mansoura-Talkha Hub|Marg Hub|Matrouh Hub|Minya Hub|Mohandseen Hub|Mokattam Hub|Monufia Hub|Nagaa Hammadi Hub|New Giza|New Giza Hub|Nasr City Hub|New Cairo Hub|New October Hub|New Valley Hub|October Hub|Port Said Hub|Qalyoub Hub|Qena Hub|Sharm EL Sheikh Hub|Sheraton Hub|Shobra Hub|Shorouk Hub|Smouha Hub|Sohag Hub|Suez Hub|Tanta Hub|Zahraa El Maadi Hub|Zahraa Nasr City Hub`.split('|');
 const norm=s=>String(s??'').toLowerCase().replace(/[–—]/g,'-').replace(/\s+/g,' ').replace(/\s*-\s*/g,'-').trim();
 const KS=new Set(KEEP.map(norm));
 const $=id=>document.getElementById(id);
@@ -255,7 +271,7 @@ function run(){
  const r0=rows[0]||{};const wk=key(r0,'Warehouse Name'),nk=key(r0,'Star Name');
  if(!wk||!nk){$('amsg').style.display='';$('amsg').textContent='Missing columns: '+[wk?'':'Warehouse Name',nk?'':'Star Name'].filter(Boolean).join(', ');return}
  cols=Object.keys(r0);st={total:rows.length};let a=rows,b;
- a=a.filter(r=>KS.has(norm(r[wk])));st.hub=rows.length-a.length;
+ a=a.filter(r=>KS.has(norm(r[wk]))&&!/box/i.test(String(r[wk]))&&!/(^|[^a-z])fm([^a-z]|$)/i.test(String(r[wk])));st.hub=rows.length-a.length;
  b=a.length;a=a.filter(r=>{const n=String(r[nk]??'').trimStart();return !/^fm/i.test(n)&&!/^lh /i.test(n)});st.name=b-a.length;
  out=a;
  const tk=cols.find(c=>/^tracking/i.test(c.trim())),sk=key(r0,'Star ID');const H=new Map();
