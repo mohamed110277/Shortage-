@@ -85,7 +85,7 @@ details{margin-top:24px;color:var(--mut);font-size:14px}
 </div>
 <h3 style="margin:8px 0">New stars this month</h3>
 <div class="scroll"><table><thead id="lth"></thead><tbody id="ltb"></tbody></table><div class="msg" id="lmsg">Upload the stars export to see the result.</div></div>
-<details><summary>Filtering rules</summary><p>Keeps the 10 listed columns; keeps only the listed hubs; removes star names starting with FM- or containing Box; removes contractors SuperJet and Bosta Fleet; keeps only vehicle types Sedan, Motorbike, Van, Bosta Van, tricycle and Bosta tricycle; keeps stars whose Joined At is from the 1st of the chosen month up to the latest date in the file; then removes any star matching a pasted value (Star Id, Star Fawry Id, Email or Full Name). Today = the latest Joined At date in the file for the chosen month; the today tables count New stars (not Reactivate) on that day by hub and by contractor. All stars by hub counts unique Star Ids per hub right after the hub filter. Reactivate Star Ids are looked up in the whole uploaded file (no filters) and added to the final table with Type = Reactivate.</p></details>
+<details><summary>Filtering rules</summary><p>Keeps the 10 listed columns; keeps only the listed hubs; removes star names starting with FM- or containing Box; removes contractors SuperJet and Bosta Fleet; keeps only vehicle types Sedan, Motorbike, Van, Bosta Van, tricycle and Bosta tricycle; keeps stars whose Joined At is from the 1st of the chosen month up to the latest date in the file; then removes any star matching a pasted value (Star Id, Star Fawry Id, Email or Full Name). Today = everything in the final table: new stars this month that are not in the Existing data box, plus the Reactivate stars; counted by hub and by contractor. All stars by hub counts unique Star Ids per hub right after the hub filter. Reactivate Star Ids are looked up in the whole uploaded file (no filters) and added to the final table with Type = Reactivate.</p></details>
 </div></section>
 <section class="page" id="p-lm-attempts"><div class="band">
 <h1><b>Report LM</b></h1>
@@ -227,7 +227,7 @@ function run(){
  for(const r of rows){const o={};for(const c of COLS)o[c]=r[km[c]];o._d=toDate(o['Joined At']);const k=norm(o['Star Id']);if(k&&!all.has(k))all.set(k,o)}
  const have=new Set(out.map(r=>norm(r['Star Id'])));let nf=[];st.re=0;
  for(const k of RE){const o=all.get(k);if(!o){nf.push(k);continue}if(have.has(k)){out.find(r=>norm(r['Star Id'])==k).Type='New + Reactivate';st.re++;continue}o.Type='Reactivate';out.push(o);have.add(k);st.re++}
- {const nw=out.filter(r=>/New/.test(r.Type)&&r._d);today=fmt(last);const td=nw.filter(r=>fmt(r._d)==today);
+ {today=fmt(last);const td=out;
  const g=(f)=>{const M=new Map();for(const r of td){const k=String(r[f]??'').trim()||'(blank)';M.set(k,(M.get(k)||0)+1)}return [...M].map(([k,v])=>({[f]:k,'New stars':v})).sort((x,y)=>y['New stars']-x['New stars'])};todHub=g('Hub');todCon=g('Contractor');st.today=td.length}
  $('lremiss').textContent=nf.length?'Not found in the file: '+nf.join(', '):'';render()}
 function render(){
